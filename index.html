@@ -623,8 +623,10 @@ function picHTML(w, size = '') {
 const QUIZ_TYPES = ['ro-ru', 'ru-ro', 'audio-ru', 'ro-pic', 'pic-ro'];
 // question type for "mix": words without a picture skip the picture types
 const mixType = w => pickRandom(hasPic(w) ? QUIZ_TYPES : QUIZ_TYPES.filter(t => t !== 'ro-pic' && t !== 'pic-ro'));
-// same synonym group (syn) — never offered together as options or in one pairs round
-const sameSyn = (a, b) => !!(a.syn && a.syn === b.syn);
+// same synonym group (syn), or the same Romanian apart from case and punctuation
+// (noroc / Noroc! sound alike) — never offered together as options or in one pairs round
+const plainRo = s => s.toLowerCase().replace(/[^\p{L}\p{N} ]+/gu, '').trim();
+const sameSyn = (a, b) => !!(a.syn && a.syn === b.syn) || plainRo(a.ro) === plainRo(b.ro);
 const MODE_GROUPS = [
   { name: 'Изучение', color: 'var(--lavender)', modes: [
     { id: 'cards', name: 'Карточки', desc: 'Посмотреть, послушать, проверить себя' },
